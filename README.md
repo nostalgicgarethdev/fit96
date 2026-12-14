@@ -87,7 +87,7 @@ Other budgets: `fit96 search --ram 128` and the like list every combination of e
 
 ## Website
 
-https://fit96.vercel.app has the same planner ported to JavaScript as an interactive calculator ([web/planner.js](web/planner.js)). `tests/test_js_planner.py` runs it under Node and checks that it matches the Python planner to the byte on the shipped recipe and five other recipes.
+https://fit96.monster has the same planner ported to JavaScript as an interactive calculator ([web/planner.js](web/planner.js)). `tests/test_js_planner.py` runs it under Node and checks that it matches the Python planner to the byte on the shipped recipe and five other recipes.
 
 ## Quickstart
 

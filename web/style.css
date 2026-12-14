@@ -173,3 +173,93 @@ footer{border-top:1px solid var(--rule)}
   table.steps td:last-child{white-space:normal;word-break:break-all}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- v4: more violet ---- */
+:root{ --deep:#5B21B6; --deep2:#4C1D95; --tint:#EDE9FE; --tint2:#F5F3FF; --lav:#DDD6FE; --lav2:#C4B5FD; }
+
+/* deep violet header */
+header.top{background:var(--deep);border-bottom:1px solid var(--deep);backdrop-filter:none}
+.brand{color:#fff}
+.tabs button{color:var(--lav)}
+.tabs button:hover{color:#fff}
+.tabs button.on{color:#fff}
+.tabs button::after{background:#fff;height:2px}
+.gh{color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:6px;padding:5px 12px}
+.gh:hover{color:var(--deep);background:#fff}
+
+/* loader on deep violet */
+#loader{background:var(--deep)}
+#loader .wm{color:#fff}
+#loader i{background:#fff}
+.loader-mark{display:flex;align-items:center;gap:14px}
+.loader-mark img{display:block}
+
+/* deep violet hero band, full bleed */
+main{padding-top:0}
+.hero{background:var(--deep);color:#fff;margin:0 calc(50% - 50vw);padding:80px 0 64px}
+.hero-in{max-width:1080px;margin:0 auto;padding:0 32px}
+.hero .eyebrow{color:var(--lav)}
+.hero h1{color:#fff}
+.hero .lede{color:#EDE9FE}
+.hero .lede strong{color:#fff}
+.hero .status{border-left-color:var(--lav2);color:#EDE9FE}
+.hero .status b{color:#fff}
+.hero dl.figures{border-top-color:rgba(255,255,255,.55);margin-bottom:0}
+.hero dl.figures div{border-bottom-color:rgba(255,255,255,.22)}
+.hero dl.figures div+div{border-left-color:rgba(255,255,255,.22)}
+.hero dl.figures dt{color:var(--lav)}
+.hero dl.figures dd{color:#fff}
+
+/* headings and accents */
+.eyebrow{color:var(--accent)}
+h2{color:var(--deep)}
+.cols2 h3,.cols3 h3{color:var(--deep)}
+.n{color:var(--accent)}
+blockquote{border-left:2px solid var(--accent)}
+.cols2,.cols3{border-top:1px solid var(--accent)}
+
+/* buttons */
+.btn.ghost{border-color:var(--lav2);color:var(--deep)}
+.btn.ghost:hover{background:var(--tint);border-color:var(--accent);color:var(--deep)}
+
+/* tables: tinted violet header row, violet totals */
+table.data th{color:var(--deep);background:var(--tint);border-bottom:1px solid var(--lav2);padding:10px 12px 10px 12px}
+table.data th:first-child{padding-left:12px}
+table.data td:first-child{padding-left:12px}
+table.data th.r,table.data td.r{padding-right:12px}
+#rows th:nth-child(3),#rows td:nth-child(3),#rows th:nth-child(5),#rows td:nth-child(5){padding-left:24px}
+table.data tbody tr:hover{background:var(--tint2)}
+#rows tfoot td{background:var(--tint);color:var(--deep);border-top:1px solid var(--lav2);padding-top:12px;padding-bottom:12px}
+#rows tr.disk td{color:var(--muted)}
+table.steps td.num,table.steps th.num{color:var(--accent)}
+
+/* calculator */
+.calc{border-top:1px solid var(--accent)}
+.verdict{color:var(--deep)}
+.verdict.no{color:var(--warn)}
+.controls output{color:var(--accent)}
+input[type=range]::-webkit-slider-thumb{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+input[type=range]::-moz-range-thumb{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bar{border-color:var(--lav2);background:var(--tint2)}
+.bar i{background:var(--deep2)}
+
+/* code, links list */
+pre{background:var(--tint2);border-color:var(--tint)}
+.links{border-top:1px solid var(--accent)}
+
+/* deep violet footer */
+footer{border-top:0;background:var(--deep)}
+.foot-in{color:var(--lav)}
+.foot-in span:first-child{color:#fff}
+.foot-in a{color:#fff}
+.foot-in a:hover{color:var(--lav)}
+
+@media (max-width:860px){
+  main{padding-top:0}
+  .hero{padding:52px 0 44px}
+  .hero-in{padding:0 20px}
+}
+@media (max-width:560px){
+  .tabs{border-top:1px solid rgba(255,255,255,.18)}
+  .gh{display:none}
+}

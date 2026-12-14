@@ -7,18 +7,28 @@
 <meta name="description" content="A memory plan for running DeepSeek-V4.1-Flash-1214 (763B parameters) in 96 GB, with a calculator, a Lean-checked budget and a read-only Solana agent. Open source. Not yet run on 96 GB hardware.">
 <meta property="og:title" content="fit96 · DeepSeek-V4.1-Flash in 96 GB">
 <meta property="og:description" content="763B parameters, 85.5 GB resident by plan. The recipe, the planner, a Lean-checked budget and a read-only Solana agent.">
+<link rel="canonical" href="https://fit96.monster/">
+<meta property="og:url" content="https://fit96.monster/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://fit96.monster/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://fit96.monster/og.png">
+<meta name="theme-color" content="#5B21B6">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="loader" aria-hidden="true"><span class="wm">fit96</span><i></i></div>
+<div id="loader" aria-hidden="true"><div class="loader-mark"><img src="logo-white.svg" alt="" width="44" height="44"><span class="wm">fit96</span></div><i></i></div>
 <div id="cursor" aria-hidden="true"></div>
 
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#overview" data-tab="overview"><img src="logo.svg" alt="" width="22" height="22"><span>fit96</span></a>
+    <a class="brand" href="#overview" data-tab="overview"><img src="logo-white.svg" alt="" width="26" height="26"><span>fit96</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button role="tab" data-tab="overview" class="on">Overview</button>
       <button role="tab" data-tab="budget">Budget</button>
@@ -33,6 +43,7 @@
 
 <main>
 <section id="overview" class="panel on">
+  <div class="hero"><div class="hero-in">
   <p class="eyebrow">Technical note · 15 December 2026</p>
   <h1>Fitting <span class="nw">DeepSeek-V4.1-Flash</span> into 96&nbsp;GB</h1>
   <p class="lede">DeepSeek-V4.1-Flash-1214 has 763 billion parameters and ships as 510 GB of weights. The smallest complete llama.cpp quant we found is 213.5 GB. fit96 is a recipe, a planner and a set of build scripts that bring the resident footprint to <strong>85.5 GB at a 128K context</strong>, plus a local Solana agent that runs on top.</p>
@@ -44,6 +55,8 @@
     <div><dt>Resident, 128K context</dt><dd>85.5 GB</dd></div>
     <div><dt>KV cache per token</dt><dd>3.2 KB</dd></div>
   </dl>
+
+  </div></div>
 
   <blockquote><p>Can someone fit this thing into 96gb?</p><cite><a href="https://x.com/toly/status/2132603332783169720" target="_blank" rel="noopener">toly, 14 December 2026</a></cite></blockquote>
 
