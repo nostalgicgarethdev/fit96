@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fit96"
+version = "0.1.0"
+description = "Fit DeepSeek-V4.1-Flash-1214 into 96 GB and run a read-only Solana dev agent on it"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+prune = ["gguf>=0.17", "numpy"]
+test = ["pytest", "gguf>=0.17", "numpy"]
+
+[project.scripts]
+fit96 = "fit96.cli:main"
+fit96-prune = "fit96.prune:main"
+sol96 = "sol96.__main__:main"
+
+[tool.setuptools]
+packages = ["fit96", "sol96"]
+
+[tool.setuptools.package-data]
+fit96 = ["data/*.json"]
