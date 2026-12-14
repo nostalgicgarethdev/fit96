@@ -1,6 +1,6 @@
 """Tools the model can call. Chain reads are read-only; scaffolding only writes to a local folder."""
 from __future__ import annotations
-import re
+import os, re
 from pathlib import Path
 from .rpc import Rpc, SPL_TOKEN, TOKEN_2022
 
@@ -133,7 +133,10 @@ def scaffold_anchor_program(name: str, out_dir: str = "./programs-out") -> dict:
     """Write a minimal, checked Anchor program (PDA + has_one + checked math). Local files only."""
     if not re.match(r"^[a-z][a-z0-9_]{1,40}$", name):
         raise ValueError("name must be snake_case")
-    root = Path(out_dir) / name
+    base = Path(os.environ.get("SOL96_WORKDIR") or Path.cwd()).resolve()
+    root = (base / out_dir / name).resolve()
+    if base != root and base not in root.parents:
+        raise ValueError(f"out_dir must stay inside {base} (set SOL96_WORKDIR to change it)")
     prog = root / "programs" / name / "src"
     prog.mkdir(parents=True, exist_ok=True)
     (prog / "lib.rs").write_text(ANCHOR_LIB.format(mod=name))

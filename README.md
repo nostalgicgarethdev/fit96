@@ -2,9 +2,9 @@
 
 **Fit DeepSeek-V4.1-Flash-1214 into a 96 GB machine, then run a local Solana dev agent on it.**
 
-On 2026-12-14 DeepSeek shipped [DeepSeek-V4.1-Flash-1214](https://x.com/deepseek_ai/status/2132452693746864478): "on par with open-source models several times its size", with parallel tool calling to cut agent round trips. Toly [asked](https://x.com/toly/status/2132603332783169720): *"Can someone fit this thing into 96gb?"*
+On 2026-12-14 DeepSeek shipped [DeepSeek-V4.1-Flash-1214](https://x.com/deepseek_ai/status/2132452693746864478): with stronger agentic abilities and parallel tool calls to cut task time. DeepSeek says it "rivals open-source models several times its size in overall performance". Toly [asked](https://x.com/toly/status/2132603332783169720): *"Can someone fit this thing into 96gb?"*
 
-The checkpoint is 510 GB on disk. The smallest community quants we could find are 213 GB. This repo gets the resident footprint to **about 85.5 GB at 128K context**, with a recipe, the scripts to build it, a planner that shows every gigabyte, and a Solana agent that uses the model's parallel tool calls against mainnet.
+The checkpoint is 510 GB on disk. The smallest complete llama.cpp quant we could find is Xylolabs' 213.5 GB IQ2_XXS GGUF (other runtimes have files from about 147 GB, and one 80 GB GGUF was still mid-upload when we looked). This repo gets the resident footprint to **about 85.5 GB at 128K context**, with a recipe, the scripts to build it, a planner that shows every gigabyte, and a Solana agent that uses the model's parallel tool calls against mainnet.
 
 ## The model, in real numbers
 
@@ -27,11 +27,11 @@ Every number below comes from the official repo [deepseek-ai/DeepSeek-V4.1-Flash
 
 ### Why it does not "just fit"
 
-Even at a 2.06-bit quant (IQ2_XXS), the 384 routed experts alone are **140 GB**, and the Engram tables are another **197 GB** at 8 bits. Published GGUFs for this model start at [213.5 GB (IQ2_XXS)](https://huggingface.co/Xylolabs/DeepSeek-V4.1-Flash-1214-GGUF) and the smallest [MLX build is 313 GB](https://huggingface.co/mlx-community/DeepSeek-V4.1-Flash-1214-oQ2e-mtp).
+Even at a 2.06-bit quant (IQ2_XXS), the 384 routed experts alone are **140 GB**, and the Engram tables are another **209 GB** at Q8_0 (197B parameters). The smallest complete llama.cpp GGUF we found is [Xylolabs' IQ2_XXS at 213.5 GB](https://huggingface.co/Xylolabs/DeepSeek-V4.1-Flash-1214-GGUF), and the smallest MLX build we found is [313 GB](https://huggingface.co/mlx-community/DeepSeek-V4.1-Flash-1214-oQ2e-mtp) (checked 2026-12-15 against the Hugging Face file listings).
 
 ### Two things make it fit
 
-1. **The Engram tables do not need RAM.** They are lookup tables, not matmul weights. Per token the model reads 2 layers x 3 n-gram orders x 8 heads = 48 rows of 256 values, about **12.8 KB** at Q8_0. llama.cpp's `deepseek41` support stores them as one `per_layer_token_embd` tensor that is read with `GET_ROWS` on the CPU side, so with mmap (the default) only the rows you touch get paged in from the SSD. 209 GB stays on disk.
+1. **The Engram tables do not need RAM.** They are lookup tables, not matmul weights. Per token the model reads 2 layers x 3 n-gram orders x 8 heads = 48 rows of 256 values, about **13 KB** (13,056 bytes) at Q8_0. llama.cpp's `deepseek41` support stores them as one `per_layer_token_embd` tensor that it loads "lazily" (`TENSOR_READ_LAZY`, switched on by `--lazy-mode`, which needs mmap): the tensor stays on the CPU side, the rows each batch needs are hashed first and prefetched, and everything else stays on the SSD. 209 GB stays on disk. Xylolabs' model card runs the same way (`--load-mode mmap --lazy-mode on`).
 2. **Drop the experts the router rarely picks.** A llama.cpp importance matrix records how often each expert is called (`blk.N.ffn_down_exps.weight.counts`, one count per expert). [fit96/prune.py](fit96/prune.py) keeps the top 192 of 384 in each layer, slicing the expert tensors, router rows and router biases byte for byte, and writes a matching pruned imatrix. This is the same "remove the cold experts" idea as Cerebras' REAP work, done on a GGUF.
 
 ## The recipe (default, 96 GB)
@@ -51,7 +51,7 @@ router                0.079      f32     0.31  ram
 small_f32              0.04      f32     0.16  ram
 attention_aux         0.062     q8_0     0.07  ram
 weights in RAM         79.08 GB
-weights on SSD         208.9 GB  (mmap, ~12.8 KB read per token)
+weights on SSD         208.9 GB  (mmap, ~13.1 KB read per token)
 KV cache                0.42 GB  (3200 B/token)
 compute + hot pages      6.0 GB
 RESIDENT                85.5 GB of 88 usable -> headroom 2.5 GB
@@ -73,13 +73,15 @@ Other budgets: `fit96 search --ram 128` and the like list every combination of e
 
 ## Lean proof
 
-[proofs/](proofs/) is a Lean 4 project (`cd proofs && lake build`, Lean 4.37.0, no Mathlib, no `sorry`). All the arithmetic is exact, in `Nat`, with bits per weight stored in sixteenths so every llama.cpp type is an integer. It proves:
+[proofs/](proofs/) is a Lean 4 project (`cd proofs && lake build`, Lean 4.37.0, no Mathlib, no `sorry`, and `#print axioms` reports no axioms for every theorem below). All the arithmetic is exact, in `Nat`, with bits per weight stored in sixteenths so every llama.cpp type is an integer. It proves:
 
 - `fits_96GiB`: the shipped recipe's resident total (every resident weight group's params times its bits, plus the KV cache at 128K, plus the compute-buffer and hot-page overheads) is at most 96 GiB.
 - `fits_usable`: the same total is also at most 88 GB (96 GB minus the 8 GB OS reserve), which is the planner's own budget.
 - `resident_exact`: the total is exactly 85,501,238,368 bytes.
 - `unpruned_does_not_fit`: the same recipe with all 384 experts kept does not fit in 96 GiB.
 - `weightUnits_mono`, `residentUnits_mono`, `lower_one_group` and `fits_of_lower`: the size formula is monotone in bits per weight. Lowering any group's bits never raises the total, so every lower-bit variant of a recipe that fits also fits.
+
+**What the proof does and does not say.** It is a machine-checked budget: given the parameter counts, the bits per weight and the overheads written in `Recipe.lean`, the total is at most 96 GiB, and it is exact. It does not prove that the constants are right (a test and an independent re-derivation from the safetensors headers check those), and it does not prove that llama.cpp will allocate no more than that. The 6 GB of buffers and hot pages is an estimate. The planner also counts in decimal GB: a Mac sold as 96 GB has 96 GiB (103 GB), so the 88 GB budget leaves extra room.
 
 `tests/test_lean_constants.py` re-derives every constant in `proofs/Fit96/Recipe.lean` from the planner, and fails if any differs. It also checks that the exact Lean total equals the planner's total and runs `lake build`.
 
@@ -92,7 +94,7 @@ https://fit96.vercel.app has the same planner ported to JavaScript as an interac
 ```bash
 git clone https://github.com/nostalgicgarethdev/fit96 && cd fit96
 python3 -m venv .venv && . .venv/bin/activate && pip install -e '.[test]'
-pytest -q                  # 23 tests: planner, pruner (synthetic GGUF), agent, Lean constants, JS calculator parity
+pytest -q                  # 26 tests: planner, pruner (synthetic GGUF), agent, Lean constants, JS calculator parity
 fit96 plan                 # the table above
 fit96 plan --experts 384   # see why the unpruned model does not fit
 fit96 search --ram 96
@@ -100,7 +102,7 @@ fit96 search --ram 96
 
 ### Build and run the 96 GB model
 
-You need llama.cpp (it has the `deepseek41` architecture), about 1.3 TB of free disk while converting (about 300 GB at the end) and a fast NVMe SSD.
+You need llama.cpp (it has the `deepseek41` architecture), a fast NVMe SSD, and about 1.3 TB of free disk at the peak (the pruning step holds the 699 GB converted file and the 555 GB pruned copy at once, so delete the 510 GB download after step 2 and the converted file after step 4; about 290 GB is left at the end).
 
 ```bash
 scripts/00_build_llamacpp.sh   # build llama-server, llama-quantize, llama-imatrix
@@ -112,7 +114,7 @@ scripts/05_quantize.sh         # planner recipe -> llama-quantize --dry-run, the
 scripts/06_serve.sh            # OpenAI-compatible server on http://127.0.0.1:8080/v1
 ```
 
-`06_serve.sh` raises the macOS GPU wired-memory limit to 88 GB (`sysctl iogpu.wired_limit_mb`), keeps the Engram tables on the CPU side (`-ot per_layer_token_embd=CPU`), and serves with `--jinja` so tool calls go through the model's chat template. Don't add `--mlock` or `--no-mmap`, because the Engram tables have to stay on disk.
+`06_serve.sh` raises the macOS GPU wired-memory limit to 88 GB (`sysctl iogpu.wired_limit_mb`), memory-maps the file with lazy Engram reads (`--load-mode mmap --lazy-mode on`), and serves with `--jinja` so tool calls go through the model's chat template. Don't add `--mlock` or `--no-mmap`, because the Engram tables have to stay on disk.
 
 **No pruning, slower:** `scripts/06b_serve_unpruned_ssd.sh` keeps all 384 experts at IQ2_XXS (149 GB) and leaves them on the CPU side so the cold ones page in from the SSD. You get the full expert set, but how fast it runs depends on how often a token needs an expert that isn't already in memory.
 
@@ -121,6 +123,8 @@ scripts/06_serve.sh            # OpenAI-compatible server on http://127.0.0.1:80
 ## sol96: the Solana agent
 
 sol96 is a local agent that talks to any OpenAI-compatible server (llama-server above, mlx_lm.server, vLLM). It sends `parallel_tool_calls: true` and runs every tool call from one model turn at the same time, which is what V4.1-Flash-1214 was tuned for. It is standard library only and has no dependencies.
+
+**Where the data goes.** The model runs locally, but the chain reads are ordinary JSON-RPC calls to the endpoint you pick (the public `api.mainnet-beta.solana.com` by default), so the addresses you look up are visible to that RPC. Run your own node or a keyed RPC if that matters. `scaffold_anchor_program` only writes under the current directory.
 
 **On chain it only reads.** The RPC client refuses any method that isn't on a read-only allowlist (`sendTransaction` raises before any network call). It never loads a keypair, never signs, and its system prompt tells the model never to ask for keys.
 
@@ -157,7 +161,7 @@ Environment variables: `SOL96_BASE_URL` (default `http://127.0.0.1:8080/v1`), `S
 Tested:
 - The parameter inventory matches Hugging Face's count exactly. Planner math, KV formula and CLI exit codes all pass (11 tests).
 - The Lean proof builds with no `sorry`, and its constants match the planner (3 tests). The JS calculator matches the Python planner (2 tests).
-- The pruner was run on a synthetic GGUF with F32 and Q8_0 expert tensors: the right experts are kept, expert_count is rewritten, router rows and bias are sliced, and the imatrix is pruned to match.
+- The pruner was run on a synthetic GGUF with F32, Q8_0 and MXFP4 expert tensors (MXFP4 is what the converter actually writes): the right experts are kept, expert_count is rewritten, router rows and bias are sliced, and the imatrix is pruned to match.
 - The sol96 tools were run against live Solana mainnet (balance, token accounts, transactions, account info, filtered program accounts, cluster status). The agent loop with parallel tool calls was run end to end against the mock model server.
 
 Not tested (yet):
@@ -166,7 +170,13 @@ Not tested (yet):
 - The planner's overheads (8 GB for the OS, 4 GB of compute buffers, 2 GB of hot Engram pages) are estimates. The weight sizes are exact for the chosen types. `llama-quantize --dry-run` in `05_quantize.sh` prints the real file size before you commit hours.
 - How well tool calls work through llama-server depends on llama.cpp's template and parser support for this model. If tool calls come back as plain text, update llama.cpp.
 - The MTP/DSpark speculative-decoding layers and the vision tower are left out of the 96 GB build.
-- We used llama.cpp rather than MLX because we did not find a way to keep the 197 GB Engram tables out of RAM in mlx-lm. llama.cpp does this today through mmap and CPU-side `GET_ROWS`.
+- We used llama.cpp rather than MLX because we did not find a way to keep the 197 GB Engram tables out of RAM in mlx-lm. llama.cpp does this today through lazy, mmap-backed reads of the Engram table (we read the loader code; we have not run it).
+
+## Independent audit (2026-12-15)
+
+A second pass re-checked the project from scratch. Confirmed against the primary sources: every parameter count (re-derived from all 48 safetensors headers, 96,085 tensors, total 763,205,315,794), the config values, the KV bytes per token (1,600 values per token, so 3,200 bytes at f16, which also matches the layout in llama.cpp's V4.1 KV cache: compressed KV plus index keys, ratio 2 on three layers and ratio 1 on one), the active-parameter sum (16.13B), and the 85,501,238,368 byte total (recomputed in a separate script that does not import the planner). The Xylolabs GGUF sizes and imatrix (it has per-expert call counts for all 40 layers, 384 each) were read from the Hugging Face file headers. Corrected: the Engram read per token is 13,056 bytes (about 13 KB, not 12.8 KB, which was KiB), the "smallest community quant" claim, the launch-post quote, the build disk estimate and the serve flags.
+
+Still unverified: nothing here has run on a real 96 GB machine. Speed, output quality after pruning, and llama.cpp's exact peak memory (compute buffers, Metal wired memory) are unmeasured.
 
 ## Sources
 

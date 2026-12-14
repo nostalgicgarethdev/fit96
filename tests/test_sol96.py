@@ -40,7 +40,8 @@ def test_agent_loop_with_mock_model():
     assert "2.5000 SOL" in ans and "slot 10" in ans
     assert rpc.calls.count("getBalance") == 1
 
-def test_scaffold_is_clean_under_review(tmp_path):
+def test_scaffold_is_clean_under_review(tmp_path, monkeypatch):
+    monkeypatch.setenv("SOL96_WORKDIR", str(tmp_path))
     r = scaffold_anchor_program("counter", str(tmp_path))
     assert "programs/counter/src/lib.rs" in r["files"]
     assert review_anchor_program(r["path"])["count"] == 0
@@ -58,3 +59,21 @@ fn f(v: &mut Vault, x: u64) { v.amount += x; let y = g().unwrap(); }
     issues = " ".join(f["issue"] for f in review_anchor_program(str(src))["findings"])
     for needle in ("CHECK", "unchecked arithmetic", "unwrap", "no Signer", "has_one"):
         assert needle in issues
+
+
+def test_scaffold_refuses_to_leave_the_work_dir(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setenv("SOL96_WORKDIR", str(tmp_path))
+    for bad in ("../escape", "/tmp/elsewhere-fit96", str(tmp_path.parent)):
+        with pytest.raises(ValueError):
+            scaffold_anchor_program("counter", bad)
+    assert not (tmp_path.parent / "escape").exists()
+    assert scaffold_anchor_program("counter", "sub")["path"].startswith(str(tmp_path))
+
+
+def test_rpc_refuses_every_write_method():
+    import pytest
+    from sol96.rpc import Rpc, RpcError
+    for m in ("sendTransaction", "simulateTransaction", "requestAirdrop", "sendRawTransaction", "signTransaction"):
+        with pytest.raises(RpcError):
+            Rpc("http://127.0.0.1:9").call(m, [])

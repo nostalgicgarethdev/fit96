@@ -57,7 +57,7 @@ def main(argv=None) -> int:
     for row in res["rows"]:
         print(f"{row['class']:<16}{row['params_b']:>11}{row['type']:>9}{row['gb']:>9}  {row['where']}")
     print(f"weights in RAM      {res['weights_ram_gb']:>8} GB")
-    print(f"weights on SSD      {res['weights_disk_gb']:>8} GB  (mmap, ~{res['engram_read_bytes_per_token']/1024:.1f} KB read per token)")
+    print(f"weights on SSD      {res['weights_disk_gb']:>8} GB  (mmap, ~{res['engram_read_bytes_per_token']/1000:.1f} KB read per token)")
     print(f"KV cache            {res['kv_gb']:>8} GB  ({res['kv_bytes_per_token']:.0f} B/token)")
     print(f"compute + hot pages {res['compute_buffer_gb'] + res['engram_hot_gb']:>8} GB")
     print(f"RESIDENT            {res['resident_gb']:>8} GB of {res['usable_gb']:g} usable -> headroom {res['headroom_gb']} GB")
