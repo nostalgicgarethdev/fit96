@@ -42,7 +42,7 @@ const EXPERT_TYPES = ["iq1_s", "iq1_m", "iq2_xxs", "iq2_xs", "iq2_s", "q2_k", "i
 const DENSE_TYPES = ["q4_k", "q5_k", "q6_k", "q8_0", "bf16"];
 const opt = (sel, list, v) => { sel.innerHTML = list.map(t => '<option value="' + t + '"' + (t === v ? " selected" : "") + ">" + t.toUpperCase() + " \u00b7 " + BPW[t] + " bits</option>").join(""); };
 opt($("etype"), EXPERT_TYPES, "iq2_xxs"); opt($("atype"), DENSE_TYPES, "q8_0");
-const COLORS = { routed_experts: "#FFFFFF", attention: "#DDD6FE", shared_experts: "#C4B5FD", other: "#A78BFA", kv: "#8B5CF6", overhead: "#7C3AED" };
+const COLORS = { routed_experts: "#6D28D9", attention: "#8B5CF6", shared_experts: "#A78BFA", other: "#C4B5FD", kv: "#DDD6FE", overhead: "#EDE9FE" };
 const NAMES = { routed_experts: "Routed experts", attention: "Attention", shared_experts: "Shared expert", engram_tables: "Engram tables",
   token_embd: "Embedding", output: "Output head", engram_proj: "Engram projection", router: "Router", small_f32: "Norms and mixers", attention_aux: "Indexer and compressor" };
 const f2 = x => x.toFixed(2);
