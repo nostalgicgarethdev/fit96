@@ -19,16 +19,16 @@
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="loader" aria-hidden="true"><div class="loader-mark"><img src="logo-white.svg" alt="" width="44" height="44"><span class="wm">fit96</span></div><i></i></div>
+<div id="loader" aria-hidden="true"><div class="loader-mark"><img src="logo-white.svg" alt="" width="56" height="56"><span class="wm">fit96</span><span class="loader-bar"><i></i></span></div></div>
 <div id="cursor" aria-hidden="true"></div>
 
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="#overview" data-tab="overview"><img src="logo-white.svg" alt="" width="26" height="26"><span>fit96</span></a>
+    <a class="brand" href="#overview" data-tab="overview"><img src="logo-white.svg" alt="" width="32" height="32"><span>fit96</span></a>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button role="tab" data-tab="overview" class="on">Overview</button>
       <button role="tab" data-tab="budget">Budget</button>
@@ -43,37 +43,45 @@
 
 <main>
 <section id="overview" class="panel on">
-  <div class="hero"><div class="hero-in">
-  <p class="eyebrow">Technical note · 15 December 2026</p>
-  <h1>Fitting <span class="nw">DeepSeek-V4.1-Flash</span> into 96&nbsp;GB</h1>
-  <p class="lede">DeepSeek-V4.1-Flash-1214 has 763 billion parameters and ships as 510 GB of weights. The smallest complete llama.cpp quant we found is 213.5 GB. fit96 is a recipe, a planner and a set of build scripts that bring the resident footprint to <strong>85.5 GB at a 128K context</strong>, plus a local Solana agent that runs on top.</p>
-  <p class="status"><b>Status.</b> The memory plan is exact for the weights, re-derived independently from the model files, and checked by a Lean proof. The model has not been run on a 96 GB machine, so speed and output quality are unmeasured.</p>
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kicker">Memory plan · DeepSeek-V4.1-Flash-1214 · Lean-checked budget</p>
+      <h1>Fitting <span class="nw">DeepSeek-V4.1-Flash</span> into <i>96&nbsp;GB.</i></h1>
+      <p class="lede">DeepSeek-V4.1-Flash-1214 has 763 billion parameters and ships as 510 GB of weights. The smallest complete llama.cpp quant we found is 213.5 GB. fit96 is a recipe, a planner and a set of build scripts that bring the resident footprint to <strong>85.5 GB at a 128K context</strong>, plus a local Solana agent that runs on top.</p>
+      <div class="cta"><button class="btn" data-tab="budget">Open the calculator</button><a class="btn ghost" href="#recipe" data-tab="recipe">See the recipe</a></div>
+    </div>
+    <figure class="hero-art">
+      <img src="logo-white.svg" alt="" width="220" height="220">
+      <figcaption>A chip with a frame and a core inside it: the model fitted into the frame.</figcaption>
+    </figure>
+  </div>
 
-  <dl class="figures">
-    <div><dt>Total parameters</dt><dd>763.2B</dd></div>
-    <div><dt>Active per token</dt><dd>16.1B</dd></div>
-    <div><dt>Resident, 128K context</dt><dd>85.5 GB</dd></div>
-    <div><dt>KV cache per token</dt><dd>3.2 KB</dd></div>
-  </dl>
+  <ul class="facts">
+    <li><b>763.2B</b><span>total parameters</span></li>
+    <li><b>16.1B</b><span>active per token</span></li>
+    <li><b>85.5 GB</b><span>resident at 128K context</span></li>
+    <li><b>3.2 KB</b><span>KV cache per token</span></li>
+  </ul>
 
-  </div></div>
+  <div class="notice"><span class="notice-mark" aria-hidden="true">!</span><div><strong>Status.</strong> The memory plan is exact for the weights, re-derived independently from the model files, and checked by a Lean proof. The model has not been run on a 96 GB machine, so speed and output quality are unmeasured.</div></div>
 
-  <blockquote><p>Can someone fit this thing into 96gb?</p><cite><a href="https://x.com/toly/status/2132603332783169720" target="_blank" rel="noopener">toly, 14 December 2026</a></cite></blockquote>
+  <blockquote class="quote"><p>Can someone fit this thing into 96gb?</p><cite><a href="https://x.com/toly/status/2132603332783169720" target="_blank" rel="noopener">toly, 14 December 2026</a></cite></blockquote>
 
-  <h2>Two changes make it fit</h2>
+  <h2 class="section-h">Two changes make it fit</h2>
   <div class="cols2">
-    <article><span class="n">1</span><h3>Leave the Engram tables on the SSD</h3><p>197B of the parameters are n-gram lookup tables, not matrix weights. Each token reads 48 rows of them, 13 KB in all. llama.cpp can load that table lazily from a memory-mapped file, so it stays on disk and only the rows in use are paged in.</p></article>
-    <article><span class="n">2</span><h3>Drop the experts that are rarely called</h3><p>An importance matrix counts how often the router picks each of the 384 experts in every layer. fit96 keeps the 192 used most, byte for byte, and quantizes them to 2.06 bits. Everything that runs on every token stays at 8.5 bits.</p></article>
+    <article class="box step"><span class="n">01</span><h3>Leave the Engram tables on the SSD</h3><p>197B of the parameters are n-gram lookup tables, not matrix weights. Each token reads 48 rows of them, 13 KB in all. llama.cpp can load that table lazily from a memory-mapped file, so it stays on disk and only the rows in use are paged in.</p></article>
+    <article class="box step"><span class="n">02</span><h3>Drop the experts that are rarely called</h3><p>An importance matrix counts how often the router picks each of the 384 experts in every layer. fit96 keeps the 192 used most, byte for byte, and quantizes them to 2.06 bits. Everything that runs on every token stays at 8.5 bits.</p></article>
   </div>
   <div class="cta"><button class="btn" data-tab="budget">Open the calculator</button><a class="btn ghost" href="https://github.com/nostalgicgarethdev/fit96" target="_blank" rel="noopener">Read the code</a></div>
 </section>
 
 <section id="budget" class="panel">
-  <p class="eyebrow">Memory budget</p>
+  <p class="kicker">Memory budget</p>
   <h1 class="h1ish">Every gigabyte, accounted for</h1>
   <p class="lede small">The same planner as the Python command line, ported to JavaScript. A test checks that both agree to the byte. Parameter counts come from the model's safetensors headers. Sizes are in decimal gigabytes.</p>
   <div class="calc">
-    <form id="calc" class="controls" aria-label="Recipe controls">
+    <form id="calc" class="controls box" aria-label="Recipe controls">
+      <div class="panel-head"><h2>Recipe</h2><span class="label">Change anything</span></div>
       <label><span class="lbl">Machine memory</span><output id="o-ram"></output><input type="range" id="ram" min="64" max="256" step="8" value="96"></label>
       <label><span class="lbl">Experts kept per layer</span><output id="o-exp"></output><input type="range" id="experts" min="32" max="384" step="32" value="192"></label>
       <label><span class="lbl">Expert quant</span><select id="etype"></select></label>
@@ -83,7 +91,8 @@
       <label class="check"><input type="checkbox" id="engram-ram"><span>Count Engram tables as RAM</span></label>
       <button type="button" class="btn ghost small" id="reset">Reset to shipped recipe</button>
     </form>
-    <div class="result" aria-live="polite">
+    <div class="result box" aria-live="polite">
+      <div class="panel-head"><h2>Result</h2><span class="label">Resident memory</span></div>
       <div class="verdict" id="verdict"></div>
       <div class="bar" id="bar"></div>
       <div class="legend" id="legend"></div>
@@ -94,9 +103,10 @@
 </section>
 
 <section id="recipe" class="panel">
-  <p class="eyebrow">Recipe</p>
+  <p class="kicker">Recipe</p>
   <h1 class="h1ish">Seven scripts, from download to server</h1>
   <p class="lede small">You need llama.cpp (it has the deepseek41 architecture), a fast NVMe SSD and about 1.3 TB of free disk at the peak. Delete the download after step 2 and the converted file after step 4. About 290 GB is left at the end.</p>
+  <div class="box">
   <table class="data steps">
     <thead><tr><th class="num">#</th><th>Step</th><th>Script</th></tr></thead>
     <tbody>
@@ -109,7 +119,9 @@
       <tr><td class="num">6</td><td><b>Serve</b><span>OpenAI-compatible API on port 8080</span></td><td><code>06_serve.sh</code></td></tr>
     </tbody>
   </table>
-  <h2>Tensor types</h2>
+  </div>
+  <h2 class="section-h">Tensor types</h2>
+  <div class="box">
   <table class="data">
     <thead><tr><th>Group</th><th>Type</th><th class="r">Size</th></tr></thead>
     <tbody>
@@ -120,11 +132,12 @@
       <tr><td>Engram tables</td><td>Q8_0, on the SSD</td><td class="r">208.9 GB on disk</td></tr>
     </tbody>
   </table>
+  </div>
   <p class="note">Speed ceiling, not a measurement: each token reads about 10.5 GB of weights, so a memory-bandwidth-bound decoder tops out near 38 tokens per second at 400 GB/s. Real numbers will be lower.</p>
 </section>
 
 <section id="agent" class="panel">
-  <p class="eyebrow">sol96</p>
+  <p class="kicker">sol96</p>
   <h1 class="h1ish">A read-only Solana agent</h1>
   <p class="lede small">sol96 talks to the model over the OpenAI API and runs every tool call from one turn in parallel, which is what V4.1-Flash-1214 was tuned for. It only reads the chain: it never loads a key, and write methods are refused before they reach the network. The model runs locally; chain reads go to the RPC endpoint you choose.</p>
   <pre><code>pip install -e .
@@ -136,16 +149,17 @@ python -m sol96 tool get_balance address=vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36N
 python -m sol96 --rpc devnet tool get_cluster_status
 python -m sol96 tool review_anchor_program path=./programs/my_prog</code></pre>
   <div class="cols3">
-    <article><h3>Read the chain</h3><p>Balances, SPL and Token-2022 holdings, recent and decoded transactions, account info, filtered program accounts, cluster status.</p></article>
-    <article><h3>Scaffold Anchor</h3><p>A minimal program with PDA seeds, has_one and checked math, written under the current folder and ready for anchor build.</p></article>
-    <article><h3>Review Rust</h3><p>Flags unchecked AccountInfo, mutable accounts with no constraints, missing signers, unchecked arithmetic, raw invokes and remaining_accounts.</p></article>
+    <article class="box"><h3>Read the chain</h3><p>Balances, SPL and Token-2022 holdings, recent and decoded transactions, account info, filtered program accounts, cluster status.</p></article>
+    <article class="box"><h3>Scaffold Anchor</h3><p>A minimal program with PDA seeds, has_one and checked math, written under the current folder and ready for anchor build.</p></article>
+    <article class="box"><h3>Review Rust</h3><p>Flags unchecked AccountInfo, mutable accounts with no constraints, missing signers, unchecked arithmetic, raw invokes and remaining_accounts.</p></article>
   </div>
 </section>
 
 <section id="proof" class="panel">
-  <p class="eyebrow">Lean 4</p>
+  <p class="kicker">Lean 4</p>
   <h1 class="h1ish">A machine-checked budget</h1>
   <p class="lede small">The repo has a Lean 4 project under <i>proofs/</i>. It builds with <i>lake build</i>, uses no <i>sorry</i> and no axioms beyond Lean's core. All arithmetic is exact, in natural numbers, with bits counted in sixteenths. A test checks that every constant matches the planner.</p>
+  <div class="box">
   <table class="data proof">
     <thead><tr><th>Theorem</th><th>What it says</th></tr></thead>
     <tbody>
@@ -156,17 +170,18 @@ python -m sol96 tool review_anchor_program path=./programs/my_prog</code></pre>
       <tr><td><code>residentUnits_mono</code></td><td>Lowering the bits of any group never raises the total, so any lower-bit variant also fits.</td></tr>
     </tbody>
   </table>
-  <p class="status"><b>Scope.</b> The proof checks the arithmetic of the plan. It does not show that the constants are right (they were re-derived separately from the model files) or that llama.cpp will allocate no more than the plan, because the 6 GB of buffers and hot pages is an estimate.</p>
+  </div>
+  <div class="notice"><span class="notice-mark" aria-hidden="true">i</span><div><strong>Scope.</strong> The proof checks the arithmetic of the plan. It does not show that the constants are right (they were re-derived separately from the model files) or that llama.cpp will allocate no more than the plan, because the 6 GB of buffers and hot pages is an estimate.</div></div>
 </section>
 
 <section id="sources" class="panel">
-  <p class="eyebrow">Sources and limits</p>
+  <p class="kicker">Sources and limits</p>
   <h1 class="h1ish">What was checked, and what was not</h1>
   <div class="cols2">
-    <article><h3>Checked</h3><p>Every parameter count, re-derived from all 48 safetensors headers and matching Hugging Face's total of 763,205,315,794. The KV cache size, against the reference code and llama.cpp's cache layout. The planner, the pruner (on a synthetic GGUF), the Lean proof, the calculator against the Python planner, and the Solana tools against live mainnet.</p></article>
-    <article><h3>Not checked</h3><p>Building the 96 GB file and running it on 96 GB hardware. Output quality after pruning half the experts and quantizing to 2 bits. Real tokens per second. llama.cpp's actual peak memory. Expect a quality drop compared with the full model.</p></article>
+    <article class="box"><h3>Checked</h3><p>Every parameter count, re-derived from all 48 safetensors headers and matching Hugging Face's total of 763,205,315,794. The KV cache size, against the reference code and llama.cpp's cache layout. The planner, the pruner (on a synthetic GGUF), the Lean proof, the calculator against the Python planner, and the Solana tools against live mainnet.</p></article>
+    <article class="box"><h3>Not checked</h3><p>Building the 96 GB file and running it on 96 GB hardware. Output quality after pruning half the experts and quantizing to 2 bits. Real tokens per second. llama.cpp's actual peak memory. Expect a quality drop compared with the full model.</p></article>
   </div>
-  <h2>Links</h2>
+  <h2 class="section-h">Links</h2>
   <ul class="links">
     <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214" target="_blank" rel="noopener">deepseek-ai/DeepSeek-V4.1-Flash-1214</a><span>Model card, config and reference code</span></li>
     <li><a href="https://x.com/deepseek_ai/status/2132452693746864478" target="_blank" rel="noopener">DeepSeek launch post</a><span>14 December 2026</span></li>
@@ -177,7 +192,7 @@ python -m sol96 tool review_anchor_program path=./programs/my_prog</code></pre>
   </ul>
 </section>
 </main>
-<footer><div class="foot-in"><span>fit96</span><span>Open source. Read-only on chain.</span><a href="https://github.com/nostalgicgarethdev/fit96" target="_blank" rel="noopener">github.com/nostalgicgarethdev/fit96</a></div></footer>
+<footer><div class="foot-in"><span class="foot-brand"><img src="logo-white.svg" alt="" width="22" height="22">fit96</span><span>Open source. Read-only on chain.</span><a href="https://github.com/nostalgicgarethdev/fit96" target="_blank" rel="noopener">github.com/nostalgicgarethdev/fit96</a></div></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
