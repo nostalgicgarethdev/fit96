@@ -99,6 +99,14 @@ document.addEventListener("click", async e => {
 });
 
 // ---------- keep the CA strip in view on first load (the browser jumps to the #overview fragment) ----------
-addEventListener("load", () => {
-  if (!location.hash || location.hash === "#overview") requestAnimationFrame(() => scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" }));
-});
+// The fragment jump can land after the load event, so re-check for a short while, unless the visitor has scrolled or clicked.
+{
+  let touched = false;
+  const mark = () => { touched = true; };
+  for (const ev of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(ev, mark, { passive: true, once: true });
+  const toTop = () => {
+    if (touched) return;
+    if (!location.hash || location.hash === "#overview") scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  };
+  addEventListener("load", () => { toTop(); requestAnimationFrame(toTop); for (const ms of [50, 150, 300, 600, 1000]) setTimeout(toTop, ms); });
+}
