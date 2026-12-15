@@ -80,3 +80,25 @@ function render() {
 $("calc").addEventListener("input", render);
 $("reset").addEventListener("click", () => { $("ram").value = 96; $("experts").value = 192; $("etype").value = "iq2_xxs"; $("atype").value = "q8_0"; $("ctx").value = "131072"; $("kv").value = "f16"; $("engram-ram").checked = false; render(); });
 render();
+
+// ---------- copy the contract address ----------
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  const text = b.dataset.copy;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
+    const t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", "");
+    t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    t.remove();
+  }
+  const was = b.dataset.label || b.textContent; b.dataset.label = was;
+  b.textContent = ok ? "Copied" : "Select and copy";
+  clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = was; }, 1600);
+});
+
+// ---------- keep the CA strip in view on first load (the browser jumps to the #overview fragment) ----------
+addEventListener("load", () => {
+  if (!location.hash || location.hash === "#overview") requestAnimationFrame(() => scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" }));
+});

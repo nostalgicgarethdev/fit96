@@ -291,3 +291,31 @@ blockquote.quote{background:var(--paper)}
 .mark-tile{background:#EDE9FE;padding:34px;--bc:var(--line2);box-shadow:0 -2px 0 0 var(--bc),0 2px 0 0 var(--bc),-2px 0 0 0 var(--bc),2px 0 0 0 var(--bc)}
 .mark-tile img{display:block;width:190px;height:190px}
 @media (max-width:1020px){.hero-art .mark-tile{padding:24px}.hero-art .mark-tile img{width:112px;height:112px}}
+
+/* ---- v9: official token CA strip and footer CA ---- */
+.ca-strip{position:relative;z-index:5;max-width:1180px;width:100%;margin:0 auto;padding:18px 20px 0}
+.ca-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--paper);color:var(--txt);padding:12px 16px;margin:2px;box-shadow:0 -2px 0 0 #EDE9FE,0 2px 0 0 #EDE9FE,-2px 0 0 0 #EDE9FE,2px 0 0 0 #EDE9FE}
+.ca-tag{display:flex;align-items:baseline;gap:10px;flex:none}
+.ca-name{font:700 20px/1 var(--px);color:var(--vpd)}
+.ca-lbl{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--txt3)}
+.ca-addr{flex:1 1 320px;min-width:0;font:500 13.5px/1.5 var(--mono);color:var(--txt);background:#F7F4FE;box-shadow:0 0 0 1px var(--paper-line2);padding:7px 10px;word-break:break-all;user-select:all}
+.ca-acts{display:flex;gap:10px;flex:none}
+.ca-copy,.ca-buy{display:inline-flex;align-items:center;justify-content:center;padding:9px 14px;border:0;font:600 14px/1 var(--sans);cursor:pointer;text-decoration:none;white-space:nowrap}
+.ca-copy{background:#fff;color:var(--vpd);box-shadow:0 0 0 2px #B9A6E6;min-width:68px}
+.ca-copy:hover{background:#F1ECFB;box-shadow:0 0 0 2px var(--vp)}
+.ca-buy{background:var(--vp);color:#fff;box-shadow:0 0 0 2px var(--vp)}
+.ca-buy:hover{background:var(--vpd);color:#fff;box-shadow:0 0 0 2px var(--vpd)}
+.foot-ca{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;max-width:100%}
+.foot-ca-lbl{font:500 11px var(--mono);letter-spacing:.08em;color:#fff}
+.foot-ca code{font:500 12.5px/1.5 var(--mono);color:#fff;word-break:break-all;user-select:all}
+.foot-ca .ca-copy{background:transparent;color:#fff;box-shadow:0 0 0 2px var(--line2);padding:6px 10px;font-size:13px;min-width:58px}
+.foot-ca .ca-copy:hover{background:#fff;color:var(--vpd);box-shadow:0 0 0 2px #fff}
+.foot-buy{margin-left:0!important}
+@media (max-width:720px){
+  .ca-strip{padding:14px 16px 0}
+  .ca-in{gap:10px;padding:12px}
+  .ca-tag{width:100%}
+  .ca-addr{flex-basis:100%;font-size:12.5px}
+  .ca-acts{width:100%}
+  .ca-acts>*{flex:1}
+}
