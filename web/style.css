@@ -286,3 +286,8 @@ pre{color:var(--txt);font-size:14.5px;line-height:1.75}
 blockquote.quote{background:var(--paper)}
 #recipe>.note{color:#fff}
 .legend em{box-shadow:0 0 0 1px #8B7BB5}
+
+/* v8 mark: a 9 and a 6 sharing one stem, locked into a square */
+.mark-tile{background:#EDE9FE;padding:34px;--bc:var(--line2);box-shadow:0 -2px 0 0 var(--bc),0 2px 0 0 var(--bc),-2px 0 0 0 var(--bc),2px 0 0 0 var(--bc)}
+.mark-tile img{display:block;width:190px;height:190px}
+@media (max-width:1020px){.hero-art .mark-tile{padding:24px}.hero-art .mark-tile img{width:112px;height:112px}}
